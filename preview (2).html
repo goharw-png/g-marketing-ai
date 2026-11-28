@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G-MARKETING AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101426;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px 5%;background:#191f38;border-bottom:1px solid #303653}
+header h1{margin:0;color:#a99aff}
+header p{color:#aeb6ce;margin-bottom:0}
+main{max-width:1100px;margin:35px auto;padding:20px}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:22px}
+aside,.panel{background:#1b2340;padding:22px;border-radius:14px}
+aside button{width:100%;text-align:left;margin:7px 0}
+button{border:0;border-radius:8px;padding:13px;background:#7657ff;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#927cff}
+textarea,input,select{width:100%;padding:14px;border-radius:8px;border:1px solid #414b70;background:#111a31;color:white;margin:9px 0 18px}
+textarea{height:145px;resize:vertical}
+label{font-size:14px;color:#c6cce0}
+#result{white-space:pre-wrap;line-height:1.6;background:#111a31;padding:18px;border-radius:10px;min-height:130px;margin-top:20px;overflow-wrap:anywhere}
+.tool{margin-bottom:16px}
+.small{color:#aeb6ce;font-size:13px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}aside{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>G-MARKETING AI</h1>
+<p>Your intelligent digital marketing department</p>
+</header>
+
+<main>
+<div class="layout">
+<aside>
+<h3>Marketing Studio</h3>
+<button onclick="choose('strategy')">Marketing Strategy</button>
+<button onclick="choose('social')">Social Media Content</button>
+<button onclick="choose('seo')">SEO Assistant</button>
+<button onclick="choose('ads')">Advertisement Creator</button>
+<button onclick="choose('sales')">Sales Copywriter</button>
+<button onclick="choose('leads')">Lead Generation</button>
+<button onclick="choose('campaign')">Campaign Planner</button>
+</aside>
+
+<section class="panel">
+<h2 id="heading">AI Marketing Workspace</h2>
+<p class="small">Tell G-MARKETING AI what your business needs.</p>
+
+<div class="tool">
+<label>Business or brand name</label>
+<input id="brand" placeholder="Enter your business name">
+</div>
+
+<div class="tool">
+<label>Marketing service</label>
+<select id="service">
+<option value="strategy">Marketing Strategy</option>
+<option value="social">Social Media Content</option>
+<option value="seo">SEO Optimization</option>
+<option value="ads">Advertisement Creator</option>
+<option value="sales">Sales Copywriting</option>
+<option value="leads">Lead Generation</option>
+<option value="campaign">Campaign Planner</option>
+</select>
+</div>
+
+<div class="tool">
+<label>Your marketing goal</label>
+<textarea id="prompt" placeholder="Describe your business, product, audience and marketing goal..."></textarea>
+</div>
+
+<button id="generate" onclick="generate()">Generate with AI</button>
+<div id="result">Your AI-generated marketing content will appear here.</div>
+</section>
+</div>
+</main>
+
+<script>
+const names={
+strategy:"Marketing Strategy",
+social:"Social Media Content",
+seo:"SEO Assistant",
+ads:"Advertisement Creator",
+sales:"Sales Copywriter",
+leads:"Lead Generation",
+campaign:"Campaign Planner"
+};
+
+function choose(service){
+document.getElementById("service").value=service;
+document.getElementById("heading").innerText=names[service];
+}
+
+document.getElementById("service").addEventListener("change",e=>{
+document.getElementById("heading").innerText=names[e.target.value];
+});
+
+async function generate(){
+const button=document.getElementById("generate");
+const result=document.getElementById("result");
+
+const prompt=document.getElementById("prompt").value.trim();
+const brand=document.getElementById("brand").value.trim();
+const service=document.getElementById("service").value;
+
+if(!prompt){result.innerText="Please describe your marketing goal.";return;}
+
+button.disabled=true;
+button.innerText="AI is working...";
+result.innerText="Generating your marketing content...";
+
+try{
+const response=await fetch("/api/marketing",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({prompt,brand,service})
+});
+
+const data=await response.json();
+if(!response.ok)throw new Error(data.error||"Request failed");
+result.innerText=data.result;
+}catch(error){
+result.innerText="Error: "+error.message;
+}finally{
+button.disabled=false;
+button.innerText="Generate with AI";
+}
+}
+</script>
+</body>
+</html>
